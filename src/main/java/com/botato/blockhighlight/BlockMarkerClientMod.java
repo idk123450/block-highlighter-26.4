@@ -10,12 +10,18 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 
 public class BlockMarkerClientMod implements ClientModInitializer {
 
     public static boolean editModeActive = false;
+
+    // 26.4 made block sounds data-driven, so these are looked up by sound id.
+    private static final SoundEvent STONE_BREAK = SoundEvent.createVariableRangeEvent(
+            Identifier.fromNamespaceAndPath("minecraft", "block.stone.break"));
+    private static final SoundEvent STONE_HIT = SoundEvent.createVariableRangeEvent(
+            Identifier.fromNamespaceAndPath("minecraft", "block.stone.hit"));
 
     private static BlockPos lastTogglePos = null;
     private static long lastToggleTime = 0;
@@ -84,7 +90,7 @@ public class BlockMarkerClientMod implements ClientModInitializer {
 
             if (MarkerDataManager.isMarked(pos, dim)) {
                 MarkerDataManager.remove(pos, dim);
-                player.playSound(SoundEvents.STONE_BREAK, 0.4f, 1.2f);
+                player.playSound(STONE_BREAK, 0.4f, 1.2f);
             } else {
                 BlockHighlightConfig cfg = BlockHighlightConfig.get();
                 BlockMarker bm = new BlockMarker(pos.getX(), pos.getY(), pos.getZ(), dim,
@@ -93,7 +99,7 @@ public class BlockMarkerClientMod implements ClientModInitializer {
                 bm.renderOutline = cfg.editorOutline;
                 bm.renderSeeThrough = cfg.editorSeeThrough;
                 MarkerDataManager.add(bm);
-                player.playSound(SoundEvents.STONE_HIT, 0.4f, 1.0f);
+                player.playSound(STONE_HIT, 0.4f, 1.0f);
             }
 
             return InteractionResult.FAIL;
